@@ -672,6 +672,17 @@ def test_serialize_declarations():
     assert serialize(rules) == source
 
 
+def test_serialize_parse_errors():
+    # ParseError nodes with 'invalid'/'empty' kinds have no CSS
+    # representation; serialize() drops them instead of raising.
+    assert serialize(parse_declaration_list(
+        'a{b}; b: 1px', skip_comments=True)) == ' b: 1px;'
+    assert serialize(parse_rule_list('a{b}]', skip_comments=True)) == 'a{b}'
+    assert serialize(parse_stylesheet(']]', skip_comments=True)) == ''
+    assert serialize([parse_one_component_value(
+        '', skip_comments=True)]) == ''
+
+
 def test_serialize_rules_with_functions():
     source = '''
         foo#bar.baz {
